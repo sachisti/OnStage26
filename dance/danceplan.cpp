@@ -4,9 +4,9 @@
 #include "config.h"
 
 
-#define MAX_POCET_KROKOV  15
+#define MAX_POCET_KROKOV  13
 
-int pocet_krokov[POCET_ROBOTOV] = { 15, 15, 15 };
+int pocet_krokov[POCET_ROBOTOV] = { 13, 13, 13 };
 
 #define POCET_POZICII 4
 
@@ -28,156 +28,133 @@ int pozicia3[6] = {1, 92, 1, 66, 89, 0 };
 
 int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3 };
 
-
-unsigned long cas_kroku[POCET_ROBOTOV][MAX_POCET_KROKOV] = {{ 1500, 3500, 6800, 8000, 9800, 13400, 14400, 18500, 25100, 27100,28000, 29150,31150,32150,33150 },
-                                                         { 1500, 3500, 6800, 8000, 9800, 13400, 16400, 20500, 23100, 29100,30000, 29150,31150,32150,33150 },
-                                                         { 1500, 3500, 6800, 8000, 9800, 13400, 16400, 20500, 23100, 29100,30000, 29150,31150,32150,33150 } };
-int prikaz_kroku[POCET_ROBOTOV][MAX_POCET_KROKOV] = {
-                                 { RAMENO,
-                                   SIKMO,
-                                   OTOCKA_VPRAVO, 
-                                   SIKMO,
-                                   OTOCKA_VPRAVO,
-                                   SIKMO,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   ZASTAV,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO
-                                   },
-                                 { RAMENO,
-                                   SIKMO,
-                                   OTOCKA_VPRAVO, 
-                                   SIKMO,
-                                   OTOCKA_VPRAVO,
-                                   SIKMO,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   ZASTAV,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO
-                                   },
-                                 { RAMENO,
-                                   SIKMO,
-                                   OTOCKA_VPRAVO, 
-                                   SIKMO,
-                                   OTOCKA_VPRAVO,
-                                   SIKMO,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   ZASTAV,
-                                   RAMENO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO,
-                                   OBLUCIK_VLAVO,
-                                   OBLUCIK_VPRAVO
-                                   } };
-int param1[POCET_ROBOTOV][MAX_POCET_KROKOV] = {           // rychlost alebo index pozicie ramena
-          { 1,
-            700,
-            800,
-            800,
-            800,
-            800,
-            2,
-            800,
-            800,
-            NIC,       
-            3,
-            800,
-            800,
-            800,
-            800},            // pozicia1
-          { 1,
-            700,
-            800,
-            800,
-            800,
-            800,
-            2,
-            800,
-            800,
-            NIC,       
-            3,
-            800,
-            800,
-            800,
-            800},            // pozicia1
-          { 1,
-            700,
-            800,
-            800,
-            800,
-            800,
-            2,
-            800,
-            800,
-            NIC,       
-            3,
-            800,
-            800,
-            800,
-            800}              // pozicia1
+class Prikaz {
+  public:
+  unsigned long cas_kroku;
+  Prikaz(unsigned long cas) { cas_kroku = cas; }
+  void virtual vykonaj() { } 
 };
-int param2[POCET_ROBOTOV][MAX_POCET_KROKOV] = {           // druha rychlost alebo uhol
-          {
-            NIC,
-            0,
-            NIC,
-            180,
-            NIC,
-            90,
-            NIC,
-            200,
-            200,
-            NIC,
-            NIC,
-            200,
-            200,
-            200,
-            200},
+
+class Zastav : public Prikaz {
+  public:
+  Zastav(unsigned long cas) : Prikaz(cas) { }
+  void virtual vykonaj() { stop_all_motors();} 
+};
+
+class Sikmo : public Prikaz {
+  public:
+  int rychlost_pohybu;
+  int smer_pohybu;
+  Sikmo(unsigned long cas, int rychlost, int uhol) : Prikaz(cas)
+  {
+    rychlost_pohybu = rychlost;
+    smer_pohybu = uhol;
+  }
+  void virtual vykonaj() { sikmo(rychlost_pohybu, smer_pohybu); } 
+};
+
+class Otocka_vpravo : public Prikaz {
+  public:
+  int rychlost_pohybu;
+  Otocka_vpravo(unsigned long cas, int rychlost) : Prikaz(cas)
+  {
+    rychlost_pohybu = rychlost;
+  }
+  void virtual vykonaj() { otocka_vpravo(rychlost_pohybu); } 
+};
+
+class Otocka_vlavo : public Prikaz {
+  public:
+  int rychlost_pohybu;
+  Otocka_vlavo(unsigned long cas, int rychlost) : Prikaz(cas)
+  {
+    rychlost_pohybu = rychlost;
+  }
+  void virtual vykonaj() { otocka_vlavo(rychlost_pohybu); } 
+};
+
+class Oblucik_vpravo : public Prikaz {
+  public:
+  int rychlost_pohybu;
+  int smer_pohybu;
+  Oblucik_vpravo(unsigned long cas, int rychlost, int smer) : Prikaz(cas)
+  {
+    rychlost_pohybu = rychlost;
+    smer_pohybu = smer;
+  }
+  void virtual vykonaj() { oblucik_vpravo(rychlost_pohybu, smer_pohybu); } 
+};
+
+class Oblucik_vlavo : public Prikaz {
+  public:
+  int rychlost_pohybu;
+  int smer_pohybu;
+  Oblucik_vlavo(unsigned long cas, int rychlost, int smer) : Prikaz(cas)
+  {
+    rychlost_pohybu = rychlost;
+    smer_pohybu = smer;
+  }
+  void virtual vykonaj() { oblucik_vlavo(rychlost_pohybu, smer_pohybu); } 
+};
+
+class Rameno : public Prikaz {
+  public:
+  int pozicia;
+  Rameno(unsigned long cas, int cislo_pozicie) : Prikaz(cas)
+  {
+    pozicia = cislo_pozicie;
+  }
+  void virtual vykonaj() { new_arm_target(pozicie[pozicia]); } 
+};
+
+
+Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
 {
-            NIC,
-            0,
-            NIC,
-            180,
-            NIC,
-            90,
-            NIC,
-            200,
-            200,
-            NIC,
-            NIC,
-            200,
-            200,
-            200,
-            200},            
+  new Sikmo(2000, 700, 0),
+  new Sikmo(4000, 700, 30),  
+  new Sikmo(6000, 700, 60),
+  new Sikmo(8000, 700, 90),
+  new Sikmo(10000, 700, 120),
+  new Sikmo(12000, 700, 150),
+  new Sikmo(14000, 700, 180),
+  new Sikmo(16000, 700, 210),
+  new Sikmo(18000, 700, 240),
+  new Sikmo(20000, 700, 270),
+  new Sikmo(22000, 700, 300),
+  new Sikmo(24000, 700, 330),
+  new Zastav(26000)
+},
 {
-            NIC,
-            0,
-            NIC,
-            180,
-            NIC,
-            90,
-            NIC,
-            200,
-            200,
-            NIC,
-            NIC,
-            200,
-            200,
-            200,
-            200}
-            };
+  new Sikmo(2000, 700, 0),
+  new Sikmo(4000, 700, 30),  
+  new Sikmo(6000, 700, 60),
+  new Sikmo(8000, 700, 90),
+  new Sikmo(10000, 700, 120),
+  new Sikmo(12000, 700, 150),
+  new Sikmo(14000, 700, 180),
+  new Sikmo(16000, 700, 210),
+  new Sikmo(18000, 700, 240),
+  new Sikmo(20000, 700, 270),
+  new Sikmo(22000, 700, 300),
+  new Sikmo(24000, 700, 330),
+  new Zastav(26000)
+},
+{
+  new Sikmo(2000, 700, 0),
+  new Sikmo(4000, 700, 30),  
+  new Sikmo(6000, 700, 60),
+  new Sikmo(8000, 700, 90),
+  new Sikmo(10000, 700, 120),
+  new Sikmo(12000, 700, 150),
+  new Sikmo(14000, 700, 180),
+  new Sikmo(16000, 700, 210),
+  new Sikmo(18000, 700, 240),
+  new Sikmo(20000, 700, 270),
+  new Sikmo(22000, 700, 300),
+  new Sikmo(24000, 700, 330),
+  new Zastav(26000)
+} };
+
 
 static int krok = 0;
 static unsigned long cas_startu;
@@ -194,16 +171,11 @@ void loop_danceplan()
 {
    if (krok == pocet_krokov[cislo_robota]) return;
 
-   if (millis() - cas_startu > cas_kroku[cislo_robota][krok])
+   if (millis() - cas_startu > kroky[cislo_robota][krok]->cas_kroku)
    {
       Serial.print("krok "); Serial.println(krok);
-      if (prikaz_kroku[cislo_robota][krok] == ZASTAV) stop_all_motors();
-      else if (prikaz_kroku[cislo_robota][krok] == SIKMO) sikmo(param1[cislo_robota][krok], param2[cislo_robota][krok]);
-      else if (prikaz_kroku[cislo_robota][krok] == OTOCKA_VPRAVO) otocka_vpravo(param1[cislo_robota][krok]);
-      else if (prikaz_kroku[cislo_robota][krok] == OTOCKA_VLAVO) otocka_vlavo(param1[cislo_robota][krok]);
-      else if (prikaz_kroku[cislo_robota][krok] == OBLUCIK_VLAVO) oblucik_vlavo(param1[cislo_robota][krok], param2[cislo_robota][krok]);
-      else if (prikaz_kroku[cislo_robota][krok] == OBLUCIK_VPRAVO) oblucik_vpravo(param1[cislo_robota][krok], param2[cislo_robota][krok]);
-      else if (prikaz_kroku[cislo_robota][krok] == RAMENO) new_arm_target(pozicie[param1[cislo_robota][krok]]);
+      kroky[cislo_robota][krok]->vykonaj();
       krok ++;
+      if (krok == pocet_krokov[cislo_robota]) stop_all_motors();
    }
 }
