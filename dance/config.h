@@ -5,4 +5,8 @@
 
 extern int cislo_robota;
 
+void setup_config();
+void wait_for_start();
+void beep_number();
+
 #endif
