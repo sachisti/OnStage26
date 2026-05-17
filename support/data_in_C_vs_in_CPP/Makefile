@@ -1,9 +1,9 @@
 all: cpplovek clovek
 
-cpplovek:
+cpplovek: clovek.cpp
 	g++ -o cpplovek clovek.cpp
 
-clovek:
+clovek: clovek.c
 	gcc -o clovek clovek.c
 
 clean:
