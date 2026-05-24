@@ -148,10 +148,10 @@ void motors(int left_front, int left_rear, int right_front, int right_rear)
 void sikmo(int speed, int alfa) // 0-vpred, 90- vpravo, 180-vzad, 270-vlado
 {
   if (abs(alfa) > 360) alfa = alfa % 360;  
-  if (alfa < 0) alfa += 360;
+  while (alfa < 0) alfa += 360;
   // alfa je uz iba 0 - 360
 
-  if (alfa < 90)
+  if (alfa <= 90)
   {
     motors(speed, 
            speed * (45 - alfa) / 45,
@@ -161,16 +161,16 @@ void sikmo(int speed, int alfa) // 0-vpred, 90- vpravo, 180-vzad, 270-vlado
   else if (alfa <= 180)
   {
     motors(speed * (135 - alfa) / 45, 
-           speed,
-           speed,
+           -speed,
+           -speed,
            speed * (135 - alfa) / 45);
   }
   else if (alfa <= 270)
   {
-    motors(speed, 
+    motors(-speed, 
            speed * (alfa - 225) / 45,
            speed * (alfa - 225) / 45,
-           speed);
+           -speed);
   }
   else
   {
@@ -221,5 +221,3 @@ void korekcia(int kam)   // 0 - zrusit, +1 - +2 - doprava mierne, silno, -1, -2 
 }
 
 /************************************************/
-
-
