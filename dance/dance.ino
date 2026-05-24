@@ -14,9 +14,6 @@ void setup()
   setup_arm();
   setup_husky();
   setup_danceplan();
-  delay(5000);
-  wait_for_start();
-  delay(2000);
 }
 
 void setup1()   // druhe jadro
