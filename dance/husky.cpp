@@ -7,10 +7,12 @@ HUSKYLENS huskylens;
 void setup_husky()
 {
   Serial1.begin(9600);
+  delay(500);
   if (!huskylens.begin(Serial1))
   {
     Serial.println("could not setup husky");
   }
+  else Serial.println("have Husky");
   
 }
 
