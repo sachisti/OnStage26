@@ -485,7 +485,7 @@ void analyze_data(LaserScan *scan)
   } 
 
 	pocitadlo++;
-	if (pocitadlo == 1)
+	if (pocitadlo == 100)
 	{
 		Serial.print("["); Serial.print(max_x - POLROZMER); Serial.print(","); Serial.print(max_y - POLROZMER); Serial.print(",("); Serial.print(max_p); Serial.println(")]");
 		pocitadlo = 0;
