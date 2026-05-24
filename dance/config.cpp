@@ -23,7 +23,11 @@ void beep_number()
 
 void wait_for_start()
 {
-  while(board.read_adc(0) < 300);
+  delay(5000);
+  tone(buzzer, 440, 50);
+  delay(50);
+  while(board.read_adc(0) < 300) { //Serial.println(board.read_adc(0)); 
+    }
   Serial.println("start");
   delay(1000);
   delay(1000 * cislo_robota);
@@ -42,5 +46,4 @@ void setup_config()
   else cislo_robota = 1;
   beep_number();
   Serial.print("Cislo robota: "); Serial.println(cislo_robota);
-  wait_for_start();
 }
