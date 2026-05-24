@@ -1,33 +1,39 @@
 #include <Arduino.h>
 #include <Servo.h>
+#include "config.h"
 
 static unsigned long arm_update_freq = 30;
 
 Servo s[6];
 int selected_servo = 0;
-int positions[6] = {90, 90, 90, 90, 90, 90};
 int targets[6] = {90, 90, 90, 90, 90, 90};
 
-int zaciatocne[6] = {74, 132, 179, 104, 113, 90};
+int positions[6];
+int positions_robots[2][6] = { {110, 32, 95, 122, 83, 78},
+                               {78, 117, 130, 97, 126, 29} };
+
+int motor_pins[6] = { 27, 26, 22, 9, 8, 7 };
 
 void setup_arm()
 { 
   delay(3000);
 
-  s[0].attach(27);
-  s[1].attach(26);
-  s[2].attach(22);
-  s[3].attach(9);
-  s[4].attach(8);
-  s[5].attach(7);
-
-  delay(3000);
-  for (int i = 0; i < 6; i++)
+  if (cislo_robota < 2)
+    for (int i = 0; i < 6; i++)
+    {
+      positions[i] = positions_robots[cislo_robota][i];
+      targets[i] = positions[i];
+    }
+      
+ for (int i = 0; i < 6; i++)
   {
-    positions[i] = zaciatocne[i];
-    s[i].write(90);
+    s[i].attach(motor_pins[i], 500, 2500);
+    s[i].write(positions[i]);
     delay(1000);
   }
+
+  delay(3000);
+  
 }
 
 void new_arm_target(int target_positions[])
