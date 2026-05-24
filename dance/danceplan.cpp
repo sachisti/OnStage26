@@ -4,11 +4,11 @@
 #include "config.h"
 
 
-#define MAX_POCET_KROKOV  13
+#define MAX_POCET_KROKOV  24
 
-int pocet_krokov[POCET_ROBOTOV] = { 13, 13, 13 };
+int pocet_krokov[POCET_ROBOTOV] = { 13, 24, 13 };
 
-#define POCET_POZICII 4
+#define POCET_POZICII 9
 
 // prikazy
 #define ZASTAV         0                  // nic
@@ -21,12 +21,17 @@ int pocet_krokov[POCET_ROBOTOV] = { 13, 13, 13 };
 
 #define NIC            -1
 
-int pozicia0[6] = {1, 92, 1, 66, 89, 0 };
-int pozicia1[6] = {1, 92, 1, 66, 89, 0 };
-int pozicia2[6] = {1, 92, 1, 66, 89, 0 };
-int pozicia3[6] = {1, 92, 1, 66, 89, 0 };
+int pozicia0[6] = {67, 79, 132, 94, 99, 29};
+int pozicia1[6] = {67, 79, 132, 94, 125, 29};
+int pozicia2[6] = {74, 93, 115, 94, 125, 29 };
+int pozicia3[6] = {89, 93, 93, 87, 123, 29};
+int pozicia4[6] = {74, 93, 115, 94, 125, 0};
+int pozicia5[6] = {89, 93, 93, 87, 123, 0};
+int pozicia6[6] = {74, 93, 115, 94, 125, 63};
+int pozicia7[6] = {89, 93, 93, 87, 123, 63};
+int pozicia99[6] = {78, 117, 130, 97, 126, 29};
 
-int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3 };
+int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6, pozicia7, pozicia99,  };
 
 class Prikaz {
   public:
@@ -125,19 +130,30 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Zastav(26000)
 },
 {
-  new Sikmo(2000, 700, 0),
-  new Sikmo(4000, 700, 30),  
-  new Sikmo(6000, 700, 60),
-  new Sikmo(8000, 700, 90),
-  new Sikmo(10000, 700, 120),
-  new Sikmo(12000, 700, 150),
-  new Sikmo(14000, 700, 180),
-  new Sikmo(16000, 700, 210),
-  new Sikmo(18000, 700, 240),
-  new Sikmo(20000, 700, 270),
-  new Sikmo(22000, 700, 300),
-  new Sikmo(24000, 700, 330),
-  new Zastav(26000)
+  new Sikmo(2000, 700, 0), 
+  new Zastav(4000),
+  new Rameno(6000,0),
+  new Rameno(8000,1),
+  new Rameno(10000,0),
+  new Rameno(12000,1),
+  new Rameno(14000,99),
+  new Sikmo(16000, 700, 180),
+  new Sikmo(18000, 700, 45),
+  new Zastav(20000),
+  new Rameno(22000,2),
+  new Rameno(24000,3),
+  new Sikmo(26000, 700, 225),
+  new Sikmo(28000, 700, 0),
+  new Zastav(30000),
+  new Rameno(32000,4),
+  new Rameno(34000,5),
+  new Sikmo(36000, 700, 180),
+  new Sikmo(38000, 700, 225),
+  new Zastav(40000),
+  new Rameno(42000,6),
+  new Rameno(44000,7),
+  new Sikmo(46000, 700, 45),
+  new Zastav(48000)
 },
 {
   new Sikmo(2000, 700, 0),
@@ -153,7 +169,10 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Sikmo(22000, 700, 300),
   new Sikmo(24000, 700, 330),
   new Zastav(26000)
-} };
+  }
+};
+   
+
 
 
 static int krok = 0;
@@ -162,6 +181,37 @@ static unsigned long cas_startu;
 void setup_danceplan()
 {
    int krok = 0;
+   wait_for_start();
+/*
+
+   motors(700, 0, 0, 0);
+   delay(2000);
+   motors(-700, 0, 0, 0);
+   delay(2000);
+   
+   delay(1000);
+   
+   motors(0, 700, 0, 0);
+   delay(2000);
+   motors(0, -700, 0, 0);
+   delay(2000);
+
+   delay(1000);
+
+   motors(0, 0, 700, 0);
+   delay(2000);
+   motors(0, 0, -700, 0);
+   delay(2000);
+
+   delay(1000);
+   
+   motors(0, 0, 0, 700);
+   delay(2000);
+   motors(0, 0, 0, -700);
+
+   delay(1000);
+   while(1) {}
+  */ 
    cas_startu = millis();
    Serial.print("dance start r");
    Serial.println(cislo_robota);
