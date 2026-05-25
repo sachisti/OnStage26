@@ -4,6 +4,7 @@
 #include "husky.h"
 #include "danceplan.h"
 #include "config.h"
+#include "ai.h"
 
 void setup()
 {
@@ -13,6 +14,7 @@ void setup()
   setup_mecanum();
   setup_arm();
   setup_husky();
+  setup_ai();
   setup_danceplan();
 }
 
@@ -25,6 +27,7 @@ void loop()
 {
   loop_arm();
   loop_husky();
+  loop_ai();
   loop_danceplan();
 }
 

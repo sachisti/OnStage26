@@ -4,6 +4,11 @@
 
 HUSKYLENS huskylens;
 
+static int have_husky = 0;
+
+int vidi_cervena;
+int sirka_cervena, vyska_cervena, x_cervena, y_cervena;
+
 void setup_husky()
 {
   Serial1.begin(9600);
@@ -11,9 +16,14 @@ void setup_husky()
   if (!huskylens.begin(Serial1))
   {
     Serial.println("could not setup husky");
+    have_husky = 0;
   }
-  else Serial.println("have Husky");
-  
+  else 
+  {
+    Serial.println("have Husky");
+    have_husky = 1;
+    huskylens.writeAlgorithm(ALGORITHM_COLOR_RECOGNITION);
+  }  
 }
 
 void printResult(HUSKYLENSResult result){
@@ -31,9 +41,26 @@ void printResult(HUSKYLENSResult result){
 
 void loop_husky()
 {
-  if (huskylens.available())
+  if (!have_husky) return;
+
+  if (huskylens.request())
   {
-    HUSKYLENSResult result = huskylens.read();
-    printResult(result);
+    if (huskylens.available())
+    {
+      HUSKYLENSResult result = huskylens.read();      
+      x_cervena = result.xCenter;
+      y_cervena = result.yCenter;
+      sirka_cervena = result.width;
+      vyska_cervena = result.height;
+      vidi_cervena = 1;
+      //Serial.println("vidi");
+    }
+    else 
+    {
+      vidi_cervena = 0;
+      //Serial.println("nevidi");
+    }
   }
+  else vidi_cervena = 0;
+  // printResult(result);
 }

@@ -2,11 +2,12 @@
 #include "mecanum.h"
 #include "arm.h"
 #include "config.h"
+#include "ai.h"
 
 
-#define MAX_POCET_KROKOV  24
+#define MAX_POCET_KROKOV  29
 
-int pocet_krokov[POCET_ROBOTOV] = { 13, 24, 13 };
+int pocet_krokov[POCET_ROBOTOV] = { 13, 29,1 };  //29
 
 #define POCET_POZICII 9
 
@@ -18,6 +19,7 @@ int pocet_krokov[POCET_ROBOTOV] = { 13, 24, 13 };
 #define OBLUCIK_VLAVO  4                  // rychlost1, rychlost2
 #define OBLUCIK_VPRAVO 5                  // rychlost1, rychlost2
 #define RAMENO         6                  // index pozicie (napr. 3 => pozicia3)
+#define KOCKA          7                  // timeout [ms]
 
 #define NIC            -1
 
@@ -29,9 +31,9 @@ int pozicia4[6] = {74, 93, 115, 94, 125, 0};
 int pozicia5[6] = {89, 93, 93, 87, 123, 0};
 int pozicia6[6] = {74, 93, 115, 94, 125, 63};
 int pozicia7[6] = {89, 93, 93, 87, 123, 63};
-int pozicia99[6] = {78, 117, 130, 97, 126, 29};
+int pozicia8[6] = {78, 117, 130, 97, 126, 29};   //zaciaticna pozicia   
 
-int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6, pozicia7, pozicia99,  };
+int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6, pozicia7, pozicia8 };
 
 class Prikaz {
   public:
@@ -112,6 +114,16 @@ class Rameno : public Prikaz {
   void virtual vykonaj() { new_arm_target(pozicie[pozicia]); } 
 };
 
+class Kocka : public Prikaz {
+  public:
+  int ako_dlho;
+  Kocka(unsigned long cas, int timeout) : Prikaz(cas)
+  {
+    ako_dlho = timeout;
+  }
+  void virtual vykonaj() { cube(ako_dlho); } 
+};
+
 
 Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
 {
@@ -130,32 +142,38 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Zastav(26000)
 },
 {
-  new Sikmo(2000, 700, 0), 
+  new Sikmo(12000, 700, 0), 
   new Zastav(4000),
   new Rameno(6000,0),
   new Rameno(8000,1),
   new Rameno(10000,0),
   new Rameno(12000,1),
-  new Rameno(14000,99),
+  new Rameno(14000,8),
+  new Zastav (14050),
   new Sikmo(16000, 700, 180),
   new Sikmo(18000, 700, 45),
   new Zastav(20000),
   new Rameno(22000,2),
   new Rameno(24000,3),
+  new Rameno(24000,8),
   new Sikmo(26000, 700, 225),
   new Sikmo(28000, 700, 0),
   new Zastav(30000),
   new Rameno(32000,4),
   new Rameno(34000,5),
+  new Rameno(34000,8),
   new Sikmo(36000, 700, 180),
   new Sikmo(38000, 700, 225),
   new Zastav(40000),
   new Rameno(42000,6),
   new Rameno(44000,7),
+  new Rameno(44000,8),
   new Sikmo(46000, 700, 45),
-  new Zastav(48000)
+  new Zastav(48000) 
 },
 {
+    new Kocka(2000, 30000)  
+/*
   new Sikmo(2000, 700, 0),
   new Sikmo(4000, 700, 30),  
   new Sikmo(6000, 700, 60),
@@ -168,7 +186,7 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Sikmo(20000, 700, 270),
   new Sikmo(22000, 700, 300),
   new Sikmo(24000, 700, 330),
-  new Zastav(26000)
+  new Zastav(26000) */
   }
 };
    
