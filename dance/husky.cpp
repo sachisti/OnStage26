@@ -1,6 +1,7 @@
 #include <Arduino.h>
 
-#include "HUSKYLENS.h"
+#include "HUSKYLENS.h"    // https://github.com/HuskyLens
+
 
 HUSKYLENS huskylens;
 
