@@ -7,9 +7,9 @@
 
 #define MAX_POCET_KROKOV  29
 
-int pocet_krokov[POCET_ROBOTOV] = { 13, 29,1 };  //29
+int pocet_krokov[POCET_ROBOTOV] = { 13, 16,1 };  //29
 
-#define POCET_POZICII 9
+#define POCET_POZICII 7
 
 // prikazy
 #define ZASTAV         0                  // nic
@@ -23,17 +23,15 @@ int pocet_krokov[POCET_ROBOTOV] = { 13, 29,1 };  //29
 
 #define NIC            -1
 
-int pozicia0[6] = {67, 79, 132, 94, 99, 29};
-int pozicia1[6] = {67, 79, 132, 94, 125, 29};
-int pozicia2[6] = {74, 93, 115, 94, 125, 29 };
-int pozicia3[6] = {89, 93, 93, 87, 123, 29};
-int pozicia4[6] = {74, 93, 115, 94, 125, 0};
-int pozicia5[6] = {89, 93, 93, 87, 123, 0};
-int pozicia6[6] = {74, 93, 115, 94, 125, 63};
-int pozicia7[6] = {89, 93, 93, 87, 123, 63};
-int pozicia8[6] = {78, 117, 130, 97, 126, 29};   //zaciaticna pozicia   
+int pozicia0[6] = {53, 87, 130, 97, 126, 29};
+int pozicia1[6] = {136, 56, 130, 95, 87, 27};
+int pozicia2[6] = {147, 56, 128, 97, 81, 27 };
+int pozicia3[6] = {147, 56, 128, 97, 135, 27};
+int pozicia4[6] = {104, 78, 121, 97, 135, 27};
+int pozicia5[6] = {99, 92, 141, 97, 123, 27};
+int pozicia6[6] = {78, 117, 130, 97, 126, 29};   //zaciatocna pozicia   
 
-int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6, pozicia7, pozicia8 };
+int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6 };
 
 class Prikaz {
   public:
@@ -142,6 +140,24 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Zastav(26000)
 },
 {
+  new Kocka(2000, 30000),  
+  new Rameno(4000,0),
+  new Rameno(5300,1),
+  new Rameno(6600,2),
+  new Rameno(8000,3),
+  new Rameno(9300,4),
+  new Rameno(10600,5),
+  new Rameno(12000,5),
+  new Rameno(13300,4),
+  new Rameno(14600,3),
+  new Rameno(16000,2),
+  new Rameno(17300,1),
+  new Rameno(18600,0),
+  new Rameno(20000,6),
+  new Sikmo(32000,800,180),
+  new Zastav(34000)
+  
+/*
   new Sikmo(12000, 700, 0), 
   new Zastav(4000),
   new Rameno(6000,0),
@@ -169,7 +185,7 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Rameno(44000,7),
   new Rameno(44000,8),
   new Sikmo(46000, 700, 45),
-  new Zastav(48000) 
+  new Zastav(48000) */
 },
 {
     new Kocka(2000, 30000)  

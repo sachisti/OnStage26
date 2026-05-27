@@ -2,7 +2,7 @@
 #include <Servo.h>
 #include "config.h"
 
-static unsigned long arm_update_freq = 30;
+static unsigned long arm_update_freq = 20;
 
 Servo s[6];
 int selected_servo = 0;

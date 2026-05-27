@@ -2,6 +2,11 @@
 #include "mecanum.h"
 #include "husky.h"
 
+
+//TODO:  
+//  - detect multiple objects and select the largest one, then keep focus on the selected one
+//  - use camera to check if the object was picked, if not, go back, approach it again, and try picking again
+
 int catching_red = 0;
 unsigned long hlada_do;
 
@@ -32,7 +37,8 @@ void loop_ai()
        Serial.println("got it");
        catching_red = 0;
     }
-    else sikmo(700, x_cervena - 150);
+    else 
+    sikmo(700, x_cervena - 150);
 /*    
     if (counter++ == 20)
     {
