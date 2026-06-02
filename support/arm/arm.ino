@@ -23,7 +23,8 @@ int selected_servo = 0;
 //int positions[6] = {74, 132, 179, 104, 113, 192};
 
 int positions[6];
-int positions_robots[2][6] = { {110, 32, 95, 122, 83, 78},
+int positions_robots[2][6] = { //{110, 32, 95, 122, 83, 78},
+                               {30, 70, 122, 97, 61, 145 },
                                {78, 117, 130, 97, 126, 29} };  // treba doladit 0 a 5
 //int positions[6] = {110, 104, 142, 122, 83, 78};
 
@@ -64,9 +65,11 @@ void setup_config()
 int motor_pins[6] = { 27, 26, 22, 9, 8, 7 };
 void setup()
 {
+  Serial.begin(115200);
+  delay(2000);
   setup_config();
   delay(2000);
-  Serial.begin(115200);
+  
 
   delay(3000);
   print_usage();

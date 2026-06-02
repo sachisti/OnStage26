@@ -2,14 +2,14 @@
 #include <Servo.h>
 #include "config.h"
 
-static unsigned long arm_update_freq = 20;
+static unsigned long arm_update_freq = 30;
 
 Servo s[6];
 int selected_servo = 0;
 int targets[6] = {90, 90, 90, 90, 90, 90};
 
 int positions[6];
-int positions_robots[2][6] = { {110, 32, 95, 122, 83, 78},
+int positions_robots[2][6] = { {50, 73, 134, 97, 61, 145 },
                                {78, 117, 130, 97, 126, 29} };
 
 int motor_pins[6] = { 27, 26, 22, 9, 8, 7 };

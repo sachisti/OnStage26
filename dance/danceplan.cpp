@@ -7,7 +7,7 @@
 
 #define MAX_POCET_KROKOV  29
 
-int pocet_krokov[POCET_ROBOTOV] = { 13, 16,1 };  //29
+int pocet_krokov[POCET_ROBOTOV] = { 10, 16,1 };  //29
 
 #define POCET_POZICII 7
 
@@ -23,6 +23,7 @@ int pocet_krokov[POCET_ROBOTOV] = { 13, 16,1 };  //29
 
 #define NIC            -1
 
+// robot s id 1
 int pozicia0[6] = {53, 87, 130, 97, 126, 29};
 int pozicia1[6] = {136, 56, 130, 95, 87, 27};
 int pozicia2[6] = {147, 56, 128, 97, 81, 27 };
@@ -31,7 +32,21 @@ int pozicia4[6] = {104, 78, 121, 97, 135, 27};
 int pozicia5[6] = {99, 92, 141, 97, 123, 27};
 int pozicia6[6] = {78, 117, 130, 97, 126, 29};   //zaciatocna pozicia   
 
-int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6 };
+//2 - paza
+
+// robot s id 0
+int pozicia100[6] = {58, 104, 133, 108, 21, 145};
+int pozicia101[6] = {53, 129, 60, 105, 21, 145};
+int pozicia102[6] = {53, 129, 60, 105, 50, 145};
+int pozicia103[6] = {76, 139, 95, 105, 50, 145};
+int pozicia104[6] = {46, 76, 134, 105, 50, 145};
+int pozicia105[6] = {45, 70, 137, 106, 50, 145};
+int pozicia106[6] = {30, 70, 122, 97, 61, 145 };   //zaciatocna pozicia robota No. 0
+
+
+
+
+int *pozicie[] = { pozicia0, pozicia1, pozicia2, pozicia3, pozicia4, pozicia5, pozicia6, pozicia100, pozicia101, pozicia102, pozicia103, pozicia104, pozicia105, pozicia106 };
 
 class Prikaz {
   public:
@@ -125,37 +140,32 @@ class Kocka : public Prikaz {
 
 Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
 {
-  new Sikmo(2000, 700, 0),
-  new Sikmo(4000, 700, 30),  
-  new Sikmo(6000, 700, 60),
-  new Sikmo(8000, 700, 90),
-  new Sikmo(10000, 700, 120),
-  new Sikmo(12000, 700, 150),
-  new Sikmo(14000, 700, 180),
-  new Sikmo(16000, 700, 210),
-  new Sikmo(18000, 700, 240),
-  new Sikmo(20000, 700, 270),
-  new Sikmo(22000, 700, 300),
-  new Sikmo(24000, 700, 330),
-  new Zastav(26000)
+  new Kocka(2000, 10000),  
+  new Rameno(6000,7),
+  new Rameno(9000,8),
+  new Rameno(12000,9),
+  new Rameno(15000,10),
+  new Rameno(18000,11),
+  new Rameno(21000,12),
+  new Zastav(34000)
 },
 {
-  new Kocka(2000, 30000),  
-  new Rameno(8000,0),
-  new Rameno(9300,1),
-  new Rameno(10600,2),
-  new Rameno(12000,3),
-  new Rameno(13300,4),
-  new Rameno(14600,5),
+  new Kocka(2000, 10000),  
+  new Rameno(4000,0),
+  new Rameno(6000,1),
+  new Rameno(8000,2),
+  new Rameno(10000,3),
+  new Rameno(12000,4),
+  new Rameno(14000,5),
   new Rameno(16000,5),
-  new Rameno(17300,4),
-  new Rameno(18600,3),
-  new Rameno(20000,2),
-  new Rameno(21300,1),
-  new Rameno(22600,0),
-  new Rameno(24000,6),
-  new Sikmo(32000,800,180),
-  new Zastav(34000)
+  new Rameno(18000,4),
+  new Rameno(20000,3),
+  new Rameno(22000,2),
+  new Rameno(24000,1),
+  new Rameno(26000,0),
+  new Rameno(28000,6),
+  new Sikmo(30000,800,180),
+  new Zastav(31000)
   
 /*
   new Sikmo(12000, 700, 0), 
@@ -188,7 +198,7 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Zastav(48000) */
 },
 {
-    new Kocka(2000, 30000)  
+    new Rameno(2000, 1)  
 /*
   new Sikmo(2000, 700, 0),
   new Sikmo(4000, 700, 30),  
