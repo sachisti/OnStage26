@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <string.h>
 #include <math.h>
+#include <stdint.h>
+
 #include <stdlib.h>
 #include <vector>
 #include <thread>
@@ -10,17 +12,20 @@
 #include "point_cloud_optimize.h"
 #include "lidar_information.h"
 
+#include "config.h"
+
 #define ROZMER 240              // 240 zodpoveda 2.5 x 2.5 cm polickam na ploche 3x3 metre
 #define POLROZMER 120
 #define DOMETRA 40
 
-#define OTOC_LIDAR 126          // korekcia namontovania lidaru
+static int OTOC_LIDAR[3] = {126, 126, 126 };          // korekcia namontovania lidaru (not needed for localization)
 
 
 using namespace std;
 
-node_lidar_t node_lidar;
+static node_lidar_t node_lidar;
 
+float rx, ry;   // last detected robot location
 
 node_lidar_t::~node_lidar_t(){
   	if(scan_node_buf)
@@ -417,7 +422,7 @@ uint16_t policka[ROZMER * ROZMER];
 
 int pocitadlo = 0;
 
-void analyze_data(LaserScan *scan)
+void analyze_data_hough(LaserScan *scan)
 {
   memset(policka, 0, 2 * ROZMER * ROZMER);
   int max_x,max_y,max_p=0;
@@ -426,8 +431,8 @@ void analyze_data(LaserScan *scan)
   {
 		if ((scan->points[i].range < 0.35) || (scan->points[i].range > 3))
 		  continue;
-    double x = scan->points[i].range * sin(M_PI * (scan->points[i].angle + OTOC_LIDAR) / 180);
-    double y = scan->points[i].range * cos(M_PI * (scan->points[i].angle + OTOC_LIDAR) / 180);
+    double x = scan->points[i].range * sin(M_PI * (scan->points[i].angle + OTOC_LIDAR[cislo_robota]) / 180);
+    double y = scan->points[i].range * cos(M_PI * (scan->points[i].angle + OTOC_LIDAR[cislo_robota]) / 180);
 
     int stare_ksx = -1000;
 		int stare_ksy = -1000;
@@ -493,6 +498,310 @@ void analyze_data(LaserScan *scan)
 
 }
 
+#define MAX_SEG_COUNT 100
+static int16_t s_start[MAX_SEG_COUNT];
+static int16_t s_end[MAX_SEG_COUNT];
+static int8_t seg_count;
+
+#define MAX_POT_COUNT 10
+static float pot_x[MAX_POT_COUNT];
+static float pot_y[MAX_POT_COUNT];
+static float pot_d[MAX_POT_COUNT];
+static int16_t pot_c[MAX_POT_COUNT];
+static int8_t pot_count;
+
+#define TOLERANCE_IN_SEGMENT 0.04
+#define TOLERANCE_IN_SEGMENT_AFTER_A_HOLE 0.06
+#define MINIMUM_DISTANCE_CONSIDERED 0.20
+#define MAXIMUM_RANGE_CONSIDERED 1.5
+#define MAX_HOLE_ACCEPTED 7
+#define MAX_EXPECTED_POT_WIDTH 0.41
+#define MIN_EXPECTED_POT_WIDTH 0.20
+#define POT_WIDTH_TOLERANCE 0.2  //0.05
+#define POT_RADIUS 0.19
+#define MAX_CONCAVE_POINTS_ACCEPTED 2
+#define TWO_POTS_DISTANCE 1.5
+#define MAX_TOLERATED_POTS_DIFFERENCE 0.4
+
+void analyze_data(LaserScan *scan)
+{
+  int n = scan->points.size();
+  seg_count = 0;
+  
+  float last_range = 0.0;
+  s_start[seg_count] = 0;
+  s_end[seg_count] = 0;
+  int8_t in_segment = 0;
+  int8_t special_case = 0;
+  
+  // in the first pass, we identify the continuous segments
+  for (int i = 0; i < n; i++)
+  {
+    float range = scan->points[i].range;
+    float change_from_last = fabsf(range - last_range);
+    last_range = range;
+    if (pocitadlo == 99) Serial.print(in_segment); 
+    if ((range < MINIMUM_DISTANCE_CONSIDERED) || (range > MAXIMUM_RANGE_CONSIDERED))     // error, too near or too far
+    {
+      if (in_segment && (s_end[seg_count] - s_start[seg_count] > 1))         // if previous was ok segment, remember it, but do not start new one
+        if (seg_count < MAX_SEG_COUNT) seg_count++;        
+      in_segment = 0;
+    }
+    else if (!in_segment)                                                 // not error, but previously was error (starting a new one)
+    {
+      in_segment = 1;
+            
+      // but if the previous segment ended near where the new one is starting, just extend the previous one, do not start a new one
+      if ((seg_count > 0) && 
+          (fabsf(scan->points[s_end[seg_count - 1]].range - range) < TOLERANCE_IN_SEGMENT_AFTER_A_HOLE) &&
+          (i - s_end[seg_count-1] <= MAX_HOLE_ACCEPTED))
+        seg_count--;
+      else 
+        s_start[seg_count] = i;
+        
+      s_end[seg_count] = i;
+    }
+    else if (change_from_last <= TOLERANCE_IN_SEGMENT)             // not error, not even previously error, and in tolerance => extend current current segment
+    {
+      s_end[seg_count] = i;
+    }
+    else if (s_end[seg_count] - s_start[seg_count] > 1)     // not error, not previous error, but not in tolerance, previous was long enough => remeber it and start new one
+    {
+      seg_count++;
+      s_start[seg_count] = i;     
+      s_end[seg_count] = i;
+    }
+    else   // not error, not previous error, not in tolerance, previous segment was not long enough => forget previous, start from here again
+    {
+      s_start[seg_count] = i;     
+      s_end[seg_count] = i;
+    }
+  }
+  if (in_segment)   // if we finished last ray in segment and it was long enough, remember it
+  {
+    if (s_end[seg_count] - s_start[seg_count] > 1)
+      if (seg_count < MAX_SEG_COUNT) seg_count++;
+  }
+  // special case if ray 0 is in the middle of some segment => merge the last segment to the first
+  if ((seg_count > 1) && (s_start[0] == 0) && (s_end[seg_count - 1] == n - 1) && (fabsf(scan->points[s_start[0]].range - scan->points[s_end[seg_count - 1]].range) <= TOLERANCE_IN_SEGMENT))
+  {
+    s_start[0] = s_start[seg_count - 1];
+    seg_count--;
+    special_case = 1;
+  }
+  if (pocitadlo == 99) Serial.println();
+
+  pot_count = 0;
+
+  // now check all segments if they match the expectation (distance between the first and last point)
+  for (int i = 0 ; i < seg_count; i++)
+  {
+    float x1 = scan->points[s_start[i]].range * sin(M_PI * (scan->points[s_start[i]].angle + OTOC_LIDAR[cislo_robota]) / 180);
+    float y1 = scan->points[s_start[i]].range * cos(M_PI * (scan->points[s_start[i]].angle + OTOC_LIDAR[cislo_robota]) / 180);
+
+    float x2 = scan->points[s_end[i]].range * sin(M_PI * (scan->points[s_end[i]].angle + OTOC_LIDAR[cislo_robota]) / 180);
+    float y2 = scan->points[s_end[i]].range * cos(M_PI * (scan->points[s_end[i]].angle + OTOC_LIDAR[cislo_robota]) / 180);   
+
+    float distance = sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+
+    if (pocitadlo == 99) {
+      Serial.print("{"); Serial.print(x1); Serial.print(","); Serial.print(y1); Serial.print(" - "); 
+      Serial.print(x2); Serial.print(","); Serial.print(y2); Serial.print("; l="); Serial.print(distance); Serial.print(", d1="); 
+      Serial.print(scan->points[s_start[i]].range); Serial.println("} ");
+    }
+
+    if ((distance < MAX_EXPECTED_POT_WIDTH) && (distance >= MIN_EXPECTED_POT_WIDTH))
+    {
+      // find nearest non-error value
+      int16_t minindex = s_start[i];
+      float minrange = scan->points[minindex].range;
+      if (pocitadlo == 99) { Serial.print("comp "); Serial.print(i); }
+      
+      if ((special_case) && (i == 0))
+      {
+        if (pocitadlo == 99) { Serial.print(" spec ");}
+        for (int j = s_start[i] + 1; j < n; j++)
+        {
+          if (pocitadlo == 99) { Serial.print(scan->points[j].range); }
+          if ((scan->points[j].range >= MINIMUM_DISTANCE_CONSIDERED) &&
+              (scan->points[j].range < minrange))
+          {
+             minindex = j;
+             minrange = scan->points[j].range; 
+             if (pocitadlo == 99) { Serial.print("+");}
+          }
+          if (pocitadlo == 99) { Serial.print("|");}
+        }
+        if (pocitadlo == 99) { Serial.print("|");}
+        for (int j = 0; j < s_end[i]; j++)
+        {
+          if (pocitadlo == 99) { Serial.print(scan->points[j].range); }
+          if ((scan->points[j].range >= MINIMUM_DISTANCE_CONSIDERED) &&
+              (scan->points[j].range < minrange))
+          {
+             minindex = j;
+             minrange = scan->points[j].range; 
+             if (pocitadlo == 99) { Serial.print("+");}
+          }
+          if (pocitadlo == 99) { Serial.print("|");}
+        }
+      }
+      else
+      {
+        if (pocitadlo == 99) { Serial.print(" norm ");}
+        for (int j = s_start[i] + 1; j <= s_end[i]; j++)
+        {
+          if (pocitadlo == 99) { Serial.print(scan->points[j].range); }
+          if ((scan->points[j].range >= MINIMUM_DISTANCE_CONSIDERED) &&
+              (scan->points[j].range < minrange))
+          {
+             minindex = j;
+             minrange = scan->points[j].range; 
+             if (pocitadlo == 99) { Serial.print("+");}
+          }
+          if (pocitadlo == 99) { Serial.print("|");}
+        }
+      }
+
+      if (pocitadlo == 99) Serial.println();
+
+      // now we check the number of concave transitions - ideally a pot should have none!
+      int16_t concave = 0;
+      int j = s_start[i];
+      float oldrange = scan->points[j].range;
+      oldrange = roundf(oldrange * 100) / 100;
+      while ((j != minindex) && (j != minindex - 1))
+      {
+        int k = j + 1;
+        if (k == n) k = 0;
+        float newrange = scan->points[k].range;
+        newrange = roundf(newrange * 100) / 100;
+        if (newrange >= MINIMUM_DISTANCE_CONSIDERED)
+        {
+          if (oldrange < newrange) 
+          {
+            if (pocitadlo == 99) { Serial.print(oldrange); Serial.print("<"); Serial.print(newrange); Serial.print(";"); }
+            concave++;
+          }
+          oldrange = newrange;
+        }
+        j = k;
+      }
+      while (j != s_end[i])
+      {
+        int k = j + 1;
+        if (k == n) k = 0;
+        float newrange = scan->points[k].range;
+        newrange = roundf(newrange * 100) / 100;
+        if (newrange >= MINIMUM_DISTANCE_CONSIDERED)
+        {
+          if (oldrange > newrange) 
+          {
+            if (pocitadlo == 99) { Serial.print(oldrange); Serial.print(">"); Serial.print(newrange); Serial.print(";"); }
+            concave++;
+          }
+          oldrange = newrange;
+        }
+        j = k;
+      }
+
+      if (pocitadlo == 99) { Serial.print("c:");Serial.print(concave);}
+
+      if (concave <= MAX_CONCAVE_POINTS_ACCEPTED)
+      {
+        pot_c[pot_count] = concave;
+        pot_x[pot_count] = (minrange + POT_RADIUS) * sin(M_PI * (scan->points[minindex].angle + OTOC_LIDAR[cislo_robota]) / 180);
+        pot_y[pot_count] = (minrange + POT_RADIUS) * cos(M_PI * (scan->points[minindex].angle + OTOC_LIDAR[cislo_robota]) / 180);   
+        pot_d[pot_count] = minrange + POT_RADIUS; 
+        if (pot_count < MAX_POT_COUNT)
+          pot_count++;
+      }
+    }
+    // finally take the two pots with the lowest concave points score
+    while (pot_count > 2)
+    {
+      int16_t maxc = 0;
+      for (int j = 1; j < pot_count; j++)
+      {
+        if (pot_c[j] > pot_c[maxc]) maxc = j; 
+      }
+      pot_count--;
+      if (maxc < pot_count)
+      {
+        pot_c[maxc] = pot_c[pot_count];
+        pot_x[maxc] = pot_x[pot_count];
+        pot_y[maxc] = pot_y[pot_count];
+        pot_d[maxc] = pot_d[pot_count];
+      }
+    }
+  }
+  
+  pocitadlo++;
+  if (pocitadlo == 100)
+  {
+    Serial.println(":::");
+    for (int i = 0; i < pot_count; i++)
+    {
+      Serial.print("["); Serial.print(pot_x[i]); Serial.print(","); Serial.print(pot_y[i]); Serial.print(",("); Serial.print(pot_d[i]); Serial.println(")]");
+    }
+    Serial.println("---");
+    pocitadlo = 0;
+  }
+
+  // now finally estimate the robot position from the positions of two detected pots
+  if (pot_count < 2) return; // sorry
+  if (fabs(sqrt((pot_x[0] - pot_x[1]) * (pot_x[0] - pot_x[1]) + 
+                (pot_y[0] - pot_y[1]) * (pot_y[0] - pot_y[1])) - TWO_POTS_DISTANCE) > MAX_TOLERATED_POTS_DIFFERENCE) return; 
+
+  //calculate float rx1, ry1 and rx2, ry2 here...
+  // https://chatgpt.com/share/6a1fa8bc-1978-83eb-b4f3-be87288bad42
+  
+  float px = pot_x[0];
+  float py = pot_y[0];
+
+  float u = pot_x[1] - pot_x[0];
+  float v = pot_y[1] - pot_y[0];
+
+  float dist = sqrtf(u * u + v * v);
+  if (dist < 0.001f) return; // should not happen, but avoid division by zero
+
+  // --- Possibility 1:
+  // pot[0] is world pot A = (0, 0)
+  // pot[1] is world pot B = (TWO_POTS_DISTANCE, 0)
+
+  float c1 =  u / dist;
+  float s1 = -v / dist;
+
+  float rx1 = -(c1 * px - s1 * py);
+  float ry1 = -(s1 * px + c1 * py);
+
+  // --- Possibility 2:
+  // pot[0] is world pot B = (TWO_POTS_DISTANCE, 0)
+  // pot[1] is world pot A = (0, 0)
+
+  float c2 = -u / dist;
+  float s2 =  v / dist;
+
+  float rx2 = TWO_POTS_DISTANCE - (c2 * px - s2 * py);
+  float ry2 = -(s2 * px + c2 * py);
+
+  if (pocitadlo == 0)
+  {
+    Serial.print(" ---> ["); Serial.print(rx1); Serial.print(" ,"); Serial.print(ry1); Serial.println("]");
+    Serial.print("      ["); Serial.print(rx2); Serial.print(" ,"); Serial.print(ry2); Serial.println("]");
+  }
+
+  if (ry1 >= 0)  // when the robots use localization coordinates, they are always in front of the pots
+  {
+    rx = rx1;
+    ry = ry1;
+  }
+  else
+  {
+    rx = rx2;
+    ry = ry2;
+  }
+}
 
 void loop_lidar()
 {
