@@ -4,6 +4,6 @@
 void setup_lidar();
 void loop_lidar();
 
-extern float rx, ry;   // last detected robot location
+extern volatile float rx, ry;   // last detected robot location
 
 #endif

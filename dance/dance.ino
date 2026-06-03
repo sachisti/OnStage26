@@ -5,6 +5,7 @@
 #include "danceplan.h"
 #include "config.h"
 #include "ai.h"
+#include "navigation.h"
 
 void setup()
 {
@@ -15,6 +16,7 @@ void setup()
   setup_arm();
   setup_husky();
   setup_ai();
+  setup_navigation();
   setup_danceplan();
 }
 
@@ -28,6 +30,7 @@ void loop()
   loop_arm();
   loop_husky();
   loop_ai();
+  loop_navigation();
   loop_danceplan();
 }
 

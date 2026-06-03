@@ -3,11 +3,11 @@
 #include "arm.h"
 #include "config.h"
 #include "ai.h"
-
+#include "navigation.h"
 
 #define MAX_POCET_KROKOV  29
 
-int pocet_krokov[POCET_ROBOTOV] = { 10, 16,1 };  //29
+int pocet_krokov[POCET_ROBOTOV] = { 10, 16,5 };  //29
 
 #define POCET_POZICII 7
 
@@ -20,6 +20,7 @@ int pocet_krokov[POCET_ROBOTOV] = { 10, 16,1 };  //29
 #define OBLUCIK_VPRAVO 5                  // rychlost1, rychlost2
 #define RAMENO         6                  // index pozicie (napr. 3 => pozicia3)
 #define KOCKA          7                  // timeout [ms]
+#define CHODNA         8                  // x, y, timeout
 
 #define NIC            -1
 
@@ -137,6 +138,18 @@ class Kocka : public Prikaz {
   void virtual vykonaj() { cube(ako_dlho); } 
 };
 
+class ChodNa : public Prikaz {
+  public:
+  float dest_x, dest_y;
+  int ako_dlho;
+  ChodNa(unsigned long cas, float x, float y, int timeout) : Prikaz(cas)
+  {
+    dest_x = x;
+    dest_y = y;
+    ako_dlho = timeout;
+  }
+  void virtual vykonaj() { navigation(dest_x, dest_y, ako_dlho); } 
+};
 
 Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
 {
@@ -198,7 +211,11 @@ Prikaz *kroky[POCET_ROBOTOV][MAX_POCET_KROKOV]={
   new Zastav(48000) */
 },
 {
-    new Rameno(2000, 1)  
+    new ChodNa(2000, 0.75, 0.3, 4000),
+    new ChodNa(6010, 0.25, 0.8, 4000),
+    new ChodNa(10020, 0.125, 0.8, 4000),
+    new ChodNa(14030, 0.75, 0.3, 4000),
+    new Zastav(48040)
 /*
   new Sikmo(2000, 700, 0),
   new Sikmo(4000, 700, 30),  

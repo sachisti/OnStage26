@@ -23,9 +23,9 @@ static int OTOC_LIDAR[3] = {126, 126, 126 };          // korekcia namontovania l
 
 using namespace std;
 
-static node_lidar_t node_lidar;
+node_lidar_t node_lidar;
 
-float rx, ry;   // last detected robot location
+volatile float rx, ry;   // last detected robot location
 
 node_lidar_t::~node_lidar_t(){
   	if(scan_node_buf)
@@ -785,12 +785,6 @@ void analyze_data(LaserScan *scan)
   float rx2 = TWO_POTS_DISTANCE - (c2 * px - s2 * py);
   float ry2 = -(s2 * px + c2 * py);
 
-  if (pocitadlo == 0)
-  {
-    Serial.print(" ---> ["); Serial.print(rx1); Serial.print(" ,"); Serial.print(ry1); Serial.println("]");
-    Serial.print("      ["); Serial.print(rx2); Serial.print(" ,"); Serial.print(ry2); Serial.println("]");
-  }
-
   if (ry1 >= 0)  // when the robots use localization coordinates, they are always in front of the pots
   {
     rx = rx1;
@@ -800,6 +794,11 @@ void analyze_data(LaserScan *scan)
   {
     rx = rx2;
     ry = ry2;
+  }
+  
+  if (pocitadlo == 0)
+  {
+    Serial.print(" ---> ["); Serial.print(rx); Serial.print(" ,"); Serial.print(ry); Serial.println("]");
   }
 }
 
